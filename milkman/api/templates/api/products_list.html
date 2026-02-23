@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Milkman Admin</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1>🥛 Milkman Admin Dashboard</h1>
+        <div class="user-info">
+            <span>Welcome, <strong>{{ user.username }}</strong></span>
+            <form method="post" action="{% url 'admin_logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">📊 Management</div>
+            <ul class="sidebar-items">
+                <li><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'customers_list' %}">👥 Customers</a></li>
+                <li><a href="{% url 'categories_list' %}">📁 Categories</a></li>
+                <li><a href="{% url 'products_list' %}" class="active">📦 Products</a></li>
+                <li><a href="{% url 'subscriptions_list' %}">📅 Subscriptions</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <h2>📦 Products Management</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Table Controls -->
+            <div class="table-container">
+                <div class="table-controls">
+                    <a href="{% url 'products_add' %}" class="add-btn">+ Add New Product</a>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search products...">
+                </div>
+
+                {% if products %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Active</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTable">
+                            {% for product in products %}
+                                <tr>
+                                    <td>{{ product.id }}</td>
+                                    <td>{{ product.name }}</td>
+                                    <td>
+                                        {% if product.category.name == 'cow' %}
+                                            🐄 {{ product.category.get_name_display }}
+                                        {% elif product.category.name == 'buffalo' %}
+                                            🐃 {{ product.category.get_name_display }}
+                                        {% elif product.category.name == 'sheep' %}
+                                            🐑 {{ product.category.get_name_display }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ product.quantity }}</td>
+                                    <td>₹{{ product.price }}</td>
+                                    <td>{{ product.stock }} units</td>
+                                    <td>
+                                        {% if product.is_active %}
+                                            <span style="color: green;">✓ Active</span>
+                                        {% else %}
+                                            <span style="color: red;">✗ Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ product.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{% url 'products_edit' product.id %}" class="btn btn-edit">Edit</a>
+                                            <a href="{% url 'products_delete' product.id %}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="no-data">
+                        <p>No products found. <a href="{% url 'products_add' %}" style="color: #667eea;">Add your first product</a></p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchBox').addEventListener('keyup', function(e) {
+            const searchValue = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#productTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

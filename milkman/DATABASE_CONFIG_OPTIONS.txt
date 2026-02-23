@@ -1,0 +1,174 @@
+"""
+Django Settings Configuration Options for SQL Server
+This file shows different ways to configure your database
+
+Choose the configuration that matches your SQL Server setup and update settings.py
+"""
+
+# ============================================================================
+# OPTION 1: Local SQL Server with SA Account (Most Common)
+# ============================================================================
+OPTION_1 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'USER': 'sa',                              # SQL Server username
+        'PASSWORD': 'YourPassword123',             # SQL Server password
+        'HOST': 'localhost',                       # SQL Server host
+        'PORT': '1433',                            # SQL Server port
+        'OPTIONS': {
+            'driver': 'ODBC Driver 17 for SQL Server',
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 2: Remote SQL Server (By IP Address)
+# ============================================================================
+OPTION_2 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'USER': 'sa',
+        'PASSWORD': 'YourPassword123',
+        'HOST': '192.168.1.100',                   # Your server IP
+        'PORT': '1433',
+        'OPTIONS': {
+            'driver': 'ODBC Driver 17 for SQL Server',
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 3: Named SQL Server Instance (SQLEXPRESS)
+# ============================================================================
+OPTION_3 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'USER': 'sa',
+        'PASSWORD': 'YourPassword123',
+        'HOST': 'COMPUTERNAME\\SQLEXPRESS',       # Your instance name
+        'PORT': '1433',
+        'OPTIONS': {
+            'driver': 'ODBC Driver 17 for SQL Server',
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 4: Windows Authentication (Domain User)
+# ============================================================================
+OPTION_4 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'HOST': 'localhost',
+        'PORT': '1433',
+        # Note: No USER/PASSWORD needed for Windows Auth
+        'OPTIONS': {
+            'driver': 'ODBC Driver 17 for SQL Server',
+            'Trusted_Connection': 'yes',           # Enable Windows Auth
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 5: With Environment Variables (Recommended for Production)
+# ============================================================================
+import os
+from pathlib import Path
+
+OPTION_5 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': os.environ.get('DB_NAME', 'MilkWala'),
+        'USER': os.environ.get('DB_USER', 'sa'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '1433'),
+        'OPTIONS': {
+            'driver': os.environ.get('DB_DRIVER', 'ODBC Driver 17 for SQL Server'),
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 6: ODBC Driver 13 for SQL Server (Older Version)
+# ============================================================================
+OPTION_6 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'USER': 'sa',
+        'PASSWORD': 'YourPassword123',
+        'HOST': 'localhost',
+        'PORT': '1433',
+        'OPTIONS': {
+            'driver': 'ODBC Driver 13 for SQL Server',  # Older version
+        },
+    }
+}
+
+# ============================================================================
+# OPTION 7: Custom Port (If SQL Server not on default 1433)
+# ============================================================================
+OPTION_7 = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'MilkWala',
+        'USER': 'sa',
+        'PASSWORD': 'YourPassword123',
+        'HOST': 'localhost',
+        'PORT': '1435',                            # Custom port
+        'OPTIONS': {
+            'driver': 'ODBC Driver 17 for SQL Server',
+        },
+    }
+}
+
+# ============================================================================
+# INSTRUCTIONS
+# ============================================================================
+"""
+Steps to use:
+
+1. Choose the OPTION that matches your SQL Server setup
+2. Replace the placeholder values with your actual credentials
+3. Copy the configuration to your settings.py DATABASES section
+4. Delete this file after configuration
+
+Example:
+    From settings.py, update DATABASES like this:
+    
+    DATABASES = {
+        'default': {
+            'ENGINE': 'mssql',
+            'NAME': 'MilkWala',
+            'USER': 'sa',
+            'PASSWORD': 'your_actual_password',
+            'HOST': 'localhost',
+            'PORT': '1433',
+            'OPTIONS': {
+                'driver': 'ODBC Driver 17 for SQL Server',
+            },
+        }
+    }
+
+Common Values:
+    DRIVER OPTIONS:
+    - 'ODBC Driver 17 for SQL Server'  (Latest, Recommended)
+    - 'ODBC Driver 13 for SQL Server'  (Older)
+    - 'ODBC Driver 11 for SQL Server'  (Very Old)
+    
+    HOST OPTIONS:
+    - 'localhost'           (Local machine)
+    - '127.0.0.1'          (Local machine - IP)
+    - '192.168.1.100'      (Network - replace with actual IP)
+    - 'server.example.com' (Domain name)
+    - 'COMPUTER\\SQLEXP'   (Named instance)
+    
+    PORT OPTIONS:
+    - '1433'               (Default SQL Server)
+    - '1434', '1435', etc. (Custom ports)
+"""

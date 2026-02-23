@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if customer %}Edit{% else %}Add{% endif %} Customer - Milkman Admin</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1>🥛 Milkman Admin Dashboard</h1>
+        <div class="user-info">
+            <span>Welcome, <strong>{{ user.username }}</strong></span>
+            <form method="post" action="{% url 'admin_logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">📊 Management</div>
+            <ul class="sidebar-items">
+                <li><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'customers_list' %}" class="active">👥 Customers</a></li>
+                <li><a href="{% url 'categories_list' %}">📁 Categories</a></li>
+                <li><a href="{% url 'products_list' %}">📦 Products</a></li>
+                <li><a href="{% url 'subscriptions_list' %}">📅 Subscriptions</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <h2>{% if customer %}✏️ Edit Customer{% else %}➕ Add New Customer{% endif %}</h2>
+
+            {% if form.non_field_errors %}
+                <div class="error-message">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-container">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            value="{{ form.name.value|default:'' }}" 
+                            required
+                            placeholder="Enter customer name"
+                        >
+                        {% if form.name.errors %}<div class="error-message">{{ form.name.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            value="{{ form.email.value|default:'' }}" 
+                            required
+                            placeholder="Enter email address"
+                        >
+                        {% if form.email.errors %}<div class="error-message">{{ form.email.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input 
+                            type="text" 
+                            id="phone" 
+                            name="phone" 
+                            value="{{ form.phone.value|default:'' }}" 
+                            required
+                            placeholder="Enter phone number"
+                        >
+                        {% if form.phone.errors %}<div class="error-message">{{ form.phone.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea 
+                            id="address" 
+                            name="address" 
+                            required
+                            placeholder="Enter full address"
+                        >{{ form.address.value|default:'' }}</textarea>
+                        {% if form.address.errors %}<div class="error-message">{{ form.address.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input 
+                            type="text" 
+                            id="city" 
+                            name="city" 
+                            value="{{ form.city.value|default:'' }}" 
+                            required
+                            placeholder="Enter city name"
+                        >
+                        {% if form.city.errors %}<div class="error-message">{{ form.city.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postal_code">Postal Code</label>
+                        <input 
+                            type="text" 
+                            id="postal_code" 
+                            name="postal_code" 
+                            value="{{ form.postal_code.value|default:'' }}" 
+                            required
+                            placeholder="Enter postal code"
+                        >
+                        {% if form.postal_code.errors %}<div class="error-message">{{ form.postal_code.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn submit-btn">
+                            {% if customer %}Update Customer{% else %}Add Customer{% endif %}
+                        </button>
+                        <a href="{% url 'customers_list' %}" class="btn cancel-btn">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

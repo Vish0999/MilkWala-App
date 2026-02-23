@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if subscription %}Edit{% else %}Add{% endif %} Subscription - Milkman Admin</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1>🥛 Milkman Admin Dashboard</h1>
+        <div class="user-info">
+            <span>Welcome, <strong>{{ user.username }}</strong></span>
+            <form method="post" action="{% url 'admin_logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">📊 Management</div>
+            <ul class="sidebar-items">
+                <li><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'customers_list' %}">👥 Customers</a></li>
+                <li><a href="{% url 'categories_list' %}">📁 Categories</a></li>
+                <li><a href="{% url 'products_list' %}">📦 Products</a></li>
+                <li><a href="{% url 'subscriptions_list' %}" class="active">📅 Subscriptions</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <h2>{% if subscription %}✏️ Edit Subscription{% else %}➕ Add New Subscription{% endif %}</h2>
+
+            {% if form.non_field_errors %}
+                <div class="error-message">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-container">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="customer">Customer</label>
+                        <select id="customer" name="customer" required>
+                            <option value="">Select a customer</option>
+                            {% for cust in customers %}
+                                <option value="{{ cust.id }}" {% if form.customer.value|stringformat:"d" == cust.id|stringformat:"d" %}selected{% endif %}>
+                                    {{ cust.name }} ({{ cust.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.customer.errors %}<div class="error-message">{{ form.customer.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product">Product</label>
+                        <select id="product" name="product" required>
+                            <option value="">Select a product</option>
+                            {% for prod in products %}
+                                <option value="{{ prod.id }}" {% if form.product.value|stringformat:"d" == prod.id|stringformat:"d" %}selected{% endif %}>
+                                    {{ prod.name }} - {{ prod.quantity }} (₹{{ prod.price }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.product.errors %}<div class="error-message">{{ form.product.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequency">Delivery Frequency</label>
+                        <select id="frequency" name="frequency" required>
+                            <option value="">Select frequency</option>
+                            <option value="weekly" {% if form.frequency.value == 'weekly' %}selected{% endif %}>📅 Weekly</option>
+                            <option value="monthly" {% if form.frequency.value == 'monthly' %}selected{% endif %}>📅 Monthly</option>
+                            <option value="yearly" {% if form.frequency.value == 'yearly' %}selected{% endif %}>📅 Yearly</option>
+                        </select>
+                        {% if form.frequency.errors %}<div class="error-message">{{ form.frequency.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity_per_delivery">Quantity Per Delivery</label>
+                        <input 
+                            type="number" 
+                            id="quantity_per_delivery" 
+                            name="quantity_per_delivery" 
+                            value="{{ form.quantity_per_delivery.value|default:'' }}" 
+                            required
+                            placeholder="e.g., 1, 2, 3"
+                        >
+                        {% if form.quantity_per_delivery.errors %}<div class="error-message">{{ form.quantity_per_delivery.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹)</label>
+                        <input 
+                            type="number" 
+                            id="price" 
+                            name="price" 
+                            value="{{ form.price.value|default:'' }}" 
+                            step="0.01"
+                            required
+                            placeholder="Enter subscription price"
+                        >
+                        {% if form.price.errors %}<div class="error-message">{{ form.price.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" required>
+                            <option value="">Select status</option>
+                            <option value="active" {% if form.status.value == 'active' %}selected{% endif %}>✓ Active</option>
+                            <option value="paused" {% if form.status.value == 'paused' %}selected{% endif %}>⏸ Paused</option>
+                            <option value="cancelled" {% if form.status.value == 'cancelled' %}selected{% endif %}>✗ Cancelled</option>
+                        </select>
+                        {% if form.status.errors %}<div class="error-message">{{ form.status.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn submit-btn">
+                            {% if subscription %}Update Subscription{% else %}Add Subscription{% endif %}
+                        </button>
+                        <a href="{% url 'subscriptions_list' %}" class="btn cancel-btn">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

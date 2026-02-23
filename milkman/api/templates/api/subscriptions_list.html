@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscriptions - Milkman Admin</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1>🥛 Milkman Admin Dashboard</h1>
+        <div class="user-info">
+            <span>Welcome, <strong>{{ user.username }}</strong></span>
+            <form method="post" action="{% url 'admin_logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">📊 Management</div>
+            <ul class="sidebar-items">
+                <li><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'customers_list' %}">👥 Customers</a></li>
+                <li><a href="{% url 'categories_list' %}">📁 Categories</a></li>
+                <li><a href="{% url 'products_list' %}">📦 Products</a></li>
+                <li><a href="{% url 'subscriptions_list' %}" class="active">📅 Subscriptions</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <h2>📅 Subscriptions Management</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Table Controls -->
+            <div class="table-container">
+                <div class="table-controls">
+                    <a href="{% url 'subscriptions_add' %}" class="add-btn">+ Add New Subscription</a>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search subscriptions...">
+                </div>
+
+                {% if subscriptions %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Frequency</th>
+                                <th>Qty/Delivery</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Start Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscriptionTable">
+                            {% for subscription in subscriptions %}
+                                <tr>
+                                    <td>{{ subscription.id }}</td>
+                                    <td>{{ subscription.customer.name }}</td>
+                                    <td>{{ subscription.product.name }}</td>
+                                    <td>
+                                        {% if subscription.frequency == 'weekly' %}
+                                            📅 Weekly
+                                        {% elif subscription.frequency == 'monthly' %}
+                                            📅 Monthly
+                                        {% elif subscription.frequency == 'yearly' %}
+                                            📅 Yearly
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ subscription.quantity_per_delivery }}</td>
+                                    <td>₹{{ subscription.price }}</td>
+                                    <td>
+                                        {% if subscription.status == 'active' %}
+                                            <span style="color: green; font-weight: bold;">✓ Active</span>
+                                        {% elif subscription.status == 'paused' %}
+                                            <span style="color: orange; font-weight: bold;">⏸ Paused</span>
+                                        {% elif subscription.status == 'cancelled' %}
+                                            <span style="color: red; font-weight: bold;">✗ Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ subscription.start_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="action-buttons" style="flex-wrap: wrap; gap: 5px;">
+                                            <a href="{% url 'subscriptions_edit' subscription.id %}" class="btn btn-edit" style="flex: 0 1 auto;">Edit</a>
+                                            <a href="{% url 'subscriptions_delete' subscription.id %}" class="btn btn-delete" onclick="return confirm('Are you sure?')" style="flex: 0 1 auto;">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="no-data">
+                        <p>No subscriptions found. <a href="{% url 'subscriptions_add' %}" style="color: #667eea;">Add your first subscription</a></p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchBox').addEventListener('keyup', function(e) {
+            const searchValue = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#subscriptionTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
